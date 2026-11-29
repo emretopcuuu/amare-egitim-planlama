@@ -68,15 +68,23 @@ const var_ = new Set(paneller.map((e) => e.tarih));
 const eklenecek = gunler.filter((g) => !var_.has(g));
 gunler.filter((g) => var_.has(g)).forEach((g) => console.log(`  zaten var, atlandı: ${g}`));
 
+// Şablondan YALNIZ sabit alanlar kopyalanır. O toplantıya ait olanlar (konuşmacı, afiş, katılım/Zoom
+// istatistiği, slot, tıklama sayısı) ASLA kopyalanmaz.
+const SABIT = ['biletLink', 'acikAdres', 'aciklama', 'mekanAdi', 'etkinlikTuru', 'programAkisi', 'kategori', 'sehir', 'katilimSayisi'];
 const kayit = (tarih) => {
-  const temel = sablon ? Object.fromEntries(Object.entries(sablon).filter(([k]) => !['id', 'eklemeTarihi', 'olusturma', 'guncelleme', 'createdAt', 'updatedAt'].includes(k))) : {};
+  const temel = {};
+  if (sablon) for (const k of SABIT) if (sablon[k] !== undefined) temel[k] = sablon[k];
+  const gun = Number(tarih.slice(0, 2));
   return {
     kategori: '', sehir: '', aciklama: '', ...temel,
-    tarih, gun: 'PAZARTESİ', saat: SAAT, bitisSaati: temel.bitisSaati || '23:00', sure: temel.sure || 120, slot: 'AKSAM',
-    egitim: temel.egitim || baslikArg, egitmen: '', yer, kaynak: 'panel-tekrar', saatGirilmedi: false,
+    hafta: Math.ceil(gun / 7), gun: 'PAZARTESİ', tarih, saat: SAAT,
+    bitisSaati: (sablon && sablon.bitisSaati) || '21:45', sure: (sablon && sablon.sure) || '45 dk',
+    slot: `${tarih}_${SAAT}`, egitim: (sablon && sablon.egitim) || baslikArg,
+    egitmen: '', sunucular: '', yer, kaynak: 'panel-tekrar', saatGirilmedi: false,
     eklemeTarihi: admin.firestore.FieldValue.serverTimestamp(),
   };
 };
+if (eklenecek[0]) console.log('ÖRNEK KAYIT (ilk):', JSON.stringify(kayit(eklenecek[0]), (k, v) => (v && v._methodName ? '[zaman]' : v)));
 console.log(`\nEKLENECEK (${eklenecek.length}):`);
 eklenecek.forEach((g) => console.log(`  + ${g} ${SAAT} | ${kayit(g).egitim} | ${yer}`));
 if (!UYGULA) { console.log('\nKURU KOŞU: yazılmadı. Yazmak için --uygula.'); process.exit(0); }
