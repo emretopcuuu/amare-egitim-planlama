@@ -1,3 +1,4 @@
+import { afisZoomMetni } from './zoomEtiket';
 // Afiş türü tespiti + eğitmen etiket seçimi + kısa adres. Saf fonksiyonlar.
 
 // Fiziki etkinlik mi? (online/Zoom değil) — mevcut sistemle aynı tanım.
@@ -39,7 +40,7 @@ export const ilceSehirAyikla = (egitim) => {
 
 // Afişte yazılacak kısa adres (fiziki) veya Zoom (online).
 export const afisAdresKisa = (egitim) => {
-  if (!isFiziki(egitim)) return egitim?.yer || '';
+  if (!isFiziki(egitim)) return afisZoomMetni(egitim?.yer);
   const mekan = (egitim?.mekanAdi || '').trim();
   return [mekan, ilceSehirAyikla(egitim)].filter(Boolean).join(' · ');
 };
