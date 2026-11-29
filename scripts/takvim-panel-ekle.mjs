@@ -78,7 +78,7 @@ const kayit = (tarih) => {
   return {
     kategori: '', sehir: '', aciklama: '', ...temel,
     hafta: Math.ceil(gun / 7), gun: 'PAZARTESİ', tarih, saat: SAAT,
-    bitisSaati: (sablon && sablon.bitisSaati) || '21:45', sure: (sablon && sablon.sure) || '45 dk',
+    bitisSaati: '22:00', sure: '60 dk', // panel 60 dakika sürüyor (Emre, 29 Kas)
     slot: `${tarih}_${SAAT}`, egitim: (sablon && sablon.egitim) || baslikArg,
     egitmen: '', sunucular: '', yer, kaynak: 'panel-tekrar', saatGirilmedi: false,
     eklemeTarihi: admin.firestore.FieldValue.serverTimestamp(),
