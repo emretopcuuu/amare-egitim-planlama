@@ -9,6 +9,7 @@
 // Yeni şablon = SABLONLAR'a bir satır + (gerekirse) geometri dalı.
 import { imgYukle } from './imgYukle';
 import { afisFontYukle } from './afisFontlari';
+import { afisZoomMetni } from './zoomEtiket';
 import { dekorCiz } from './afisDekor';
 
 export const SABLONLAR = [
@@ -123,9 +124,10 @@ export const gorselOlusturSablonAfis = async (ayar) => {
   await afisFontYukle();
   const {
     sablon = 'soylesi', renk = '#e8312f', tema = 'acik',
-    baslik = '', altBaslik = '', rozet = '', kisiler = [], tarih = '', saat = '', yer = '', sifre = '', arkaPlan = '',
+    baslik = '', altBaslik = '', rozet = '', kisiler = [], tarih = '', saat = '', yer: yerHam = '', sifre = '', arkaPlan = '',
     dekor = null, zeminRenk = '',
   } = ayar;
+  const yer = afisZoomMetni(yerHam, baslik);
   // zeminRenk seçildiyse açık/koyu tema o rengin parlaklığından çıkar (okunurluk garanti)
   const koyu = /^#[0-9a-f]{6}$/i.test(zeminRenk) ? parlak(zeminRenk) < 0.5 : tema === 'koyu';
   const zemin = /^#[0-9a-f]{6}$/i.test(zeminRenk) ? zeminRenk : (koyu ? '#121212' : '#eeeeee');

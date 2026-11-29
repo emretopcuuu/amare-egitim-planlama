@@ -1,0 +1,48 @@
+# Takvimdeki bir etkinliğin "yer" (Zoom) alanını güncelle — yalnız elle tetiklenir.
+# Önce uygula=false (kuru koşu) çalıştır; çıktıda eşleşen etkinliği ve eski değeri gör.
+# Gerekli GitHub sırları: FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY
+name: Takvim yer güncelle
+on:
+  workflow_dispatch:
+    inputs:
+      tarih:
+        description: 'Etkinlik tarihi (GG.AA.YYYY)'
+        required: true
+      baslik:
+        description: 'Başlıkta geçen ifade (örn. girisimcilik semineri)'
+        required: true
+      yer:
+        description: 'Yeni yer (örn. ZOOM SALON ID: 926 2016 1444)'
+        required: true
+      uygula:
+        description: 'Yaz (false = kuru koşu)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: takvim-yer-guncelle
+  cancel-in-progress: false
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Çalıştır
+        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
+          FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
+          TARIH: ${{ inputs.tarih }}
+          BASLIK: ${{ inputs.baslik }}
+          YER: ${{ inputs.yer }}
+          UYGULA: ${{ inputs.uygula }}
+        run: |
+          set -e
+          EK=""
+          if [ "$UYGULA" = "true" ]; then EK="--uygula"; fi
+          node scripts/takvim-yer-guncelle.mjs --tarih "$TARIH" --baslik "$BASLIK" --yer "$YER" $EK

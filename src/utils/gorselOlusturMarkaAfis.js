@@ -5,6 +5,7 @@
 // amare logosu. Gerçek fotoğraflar Canvas'a yapıştırılır → yüz/yazı birebir.
 import { imgYukle as urlToImage } from './imgYukle';
 import { isFiziki } from './egitmenEtiket';
+import { zoomAdresi } from './zoomEtiket';
 import { qrOlustur } from './qrOlustur';
 import { fotoYerlesim } from './fotoYerlesim';
 import { afisFontYukle } from './afisFontlari';
@@ -1386,8 +1387,7 @@ const markaAfisCiz = async ({ egitim, egitmenler = [], format = 'portrait', ekPr
       wrapText(ctx, adresMetni, adresCX, adresY, adresW, Math.round(W * 0.028 * fy), 2);
     }
   } else {
-    const zoom = (egitim.yer || '').replace(/zoom\s*salon\s*id[:\s]*/i, '').trim();
-    const zPill = `ZOOM SALON ID: ${zoom || egitim.yer || ''}`;
+    const zPill = zoomAdresi(egitim.egitim);
     ctx.font = `800 ${Math.round(W * 0.03)}px ${FF.govde}`;
     const zw = ctx.measureText(zPill).width + Math.round(W * 0.06);
     const zh = Math.round(H * 0.05);
