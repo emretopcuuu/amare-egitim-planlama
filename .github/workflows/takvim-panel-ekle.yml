@@ -1,0 +1,53 @@
+# Sağlıklı Yaşam Paneli'ni her Pazartesi 21:00'e takvime ekle (ayın son günü hariç). Yalnız elle tetiklenir.
+# Önce uygula=false ile kuru koşu çalıştırıp çıktıyı kontrol et.
+name: Takvim panel ekle
+on:
+  workflow_dispatch:
+    inputs:
+      bas:
+        description: 'Başlangıç (GG.AA.YYYY)'
+        required: true
+      bit:
+        description: 'Bitiş (GG.AA.YYYY)'
+        required: true
+      yer:
+        description: 'Yer (ZOOM SALON ID: 981 2016 8867)'
+        required: true
+        default: 'ZOOM SALON ID: 981 2016 8867'
+      haric:
+        description: 'Atlanacak ek tarihler, virgülle (örn. 28.12.2026)'
+        required: false
+        default: ''
+      uygula:
+        description: 'Yaz (false = kuru koşu)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: takvim-panel-ekle
+  cancel-in-progress: false
+jobs:
+  ekle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Çalıştır
+        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
+          FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
+          BAS: ${{ inputs.bas }}
+          BIT: ${{ inputs.bit }}
+          YER: ${{ inputs.yer }}
+          HARIC: ${{ inputs.haric }}
+          UYGULA: ${{ inputs.uygula }}
+        run: |
+          set -e
+          EK=""
+          if [ "$UYGULA" = "true" ]; then EK="--uygula"; fi
+          node scripts/takvim-panel-ekle.mjs --bas "$BAS" --bit "$BIT" --yer "$YER" --haric "$HARIC" $EK
