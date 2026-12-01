@@ -1,4 +1,5 @@
 import React, { createContext, useState, useContext, useEffect, useMemo } from 'react';
+import { kayitTarihiniDuzelt, tarihNormalize } from '../utils/tarihNormalize';
 import { db, storage, auth, googleProvider } from '../utils/firebase';
 import {
   collection,
@@ -695,6 +696,7 @@ export const DataProvider = ({ children }) => {
         const yer = String(row[2] || '').trim();
 
         // Saatsiz eğitimleri de kabul et — kullanıcı admin panelden saat ekleyebilir
+        if (currentTarih) currentTarih = tarihNormalize(currentTarih) || null;   // bozuk tarihli satır yazılmaz (bkz. utils/tarihNormalize.js)
         if (!icerik || !currentTarih) continue;
 
         // Saati formatla (boş olabilir)
@@ -836,7 +838,9 @@ export const DataProvider = ({ children }) => {
   // Manuel eğitim ekle
   const manuelEgitimEkle = async (egitimData) => {
     try {
-      await addDoc(collection(db, 'takvim'), egitimData);
+      const k = kayitTarihiniDuzelt(egitimData);
+      if (k.hata) return { success: false, error: k.hata };
+      await addDoc(collection(db, 'takvim'), k.veri);
       await loadData();
       return { success: true };
     } catch (error) {
@@ -860,7 +864,9 @@ export const DataProvider = ({ children }) => {
   // Eğitim güncelle
   const egitimGuncelle = async (egitimId, guncelData) => {
     try {
-      await updateDoc(doc(db, 'takvim', egitimId), guncelData);
+      const k = kayitTarihiniDuzelt(guncelData);
+      if (k.hata) return { success: false, error: k.hata };
+      await updateDoc(doc(db, 'takvim', egitimId), k.veri);
       await loadData();
       return { success: true };
     } catch (error) {
