@@ -1,6 +1,7 @@
 // Tek eğitim detay sayfası — SEO için ayrı URL (/e/:id) ile erişilir
 // WhatsApp/Facebook/Twitter paylaşımlarında zengin önizleme için Edge Function
 // netlify/edge-functions/event-og.mjs HTML'i crawler için pre-render eder.
+import { zoomJoin } from '../utils/zoomSalon';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useData, makeSafeId, makeCoreId } from '../context/DataContext';
@@ -349,7 +350,7 @@ const EgitimDetay = () => {
               <div className="flex flex-wrap items-center gap-3 mt-6 pt-6 border-t border-gray-200">
                 {isOnline && zoomId && (
                   <span className="inline-flex items-center gap-3 flex-wrap">
-                    <a href={`https://zoom.us/j/${zoomId}`} target="_blank" rel="noopener noreferrer" onClick={() => katilTikla(egitim)}
+                    <a href={zoomJoin(zoomId)} target="_blank" rel="noopener noreferrer" onClick={() => katilTikla(egitim)}
                       className="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-bold px-5 py-2.5 rounded-xl shadow-lg hover:shadow-xl transition-all spring-tap">
                       <Wifi className="w-4 h-4" />Toplantıya Katıl
                     </a>

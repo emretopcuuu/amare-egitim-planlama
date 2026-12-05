@@ -1,3 +1,4 @@
+import { zoomJoin } from '../utils/zoomSalon';
 import React, { useRef, useState, useEffect, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
@@ -387,7 +388,7 @@ const HeroBolum = ({ egitim, konusmacilar, onKonusmaci, onPoster, onHatirlatma, 
                 yaşlı kullanıcı butonu ARAMASIN — tam genişlik, nabız, ezici hiyerarşi */}
             {cd?.durum !== 'gecmis' && (devKatil ? (
               <div className="mt-3">
-                <a href={`https://zoom.us/j/${zoomId}`} target="_blank" rel="noopener noreferrer" onClick={() => katilTikla(egitim)}
+                <a href={zoomJoin(zoomId)} target="_blank" rel="noopener noreferrer" onClick={() => katilTikla(egitim)}
                   className={`w-full flex flex-col items-center justify-center gap-0.5 px-4 ${gecKatil
                     ? 'min-h-[72px] md:min-h-[80px] bg-amber-500 hover:bg-amber-600 ring-2 ring-amber-300/60'
                     : canliDev
@@ -407,7 +408,7 @@ const HeroBolum = ({ egitim, konusmacilar, onKonusmaci, onPoster, onHatirlatma, 
             ) : (
               <div className="flex gap-2 mt-3">
                 {online && zoomId && (
-                  <a href={`https://zoom.us/j/${zoomId}`} target="_blank" rel="noopener noreferrer" onClick={() => katilTikla(egitim)}
+                  <a href={zoomJoin(zoomId)} target="_blank" rel="noopener noreferrer" onClick={() => katilTikla(egitim)}
                     className={`flex-1 md:flex-none inline-flex items-center justify-center gap-2 ${isFirst ? 'px-3 md:px-6 py-2.5 md:py-3 text-[15px] md:text-[18px]' : 'px-3 py-2 text-[13px]'} bg-amber-400 hover:bg-amber-300 text-zemin-koyu font-bold rounded-xl shadow-lg transition-all spring-tap`}>
                     <Wifi className={`${isFirst ? 'w-4 h-4 md:w-5 md:h-5' : 'w-3.5 h-3.5'}`} />{t('cal_join_meeting')}
                   </a>
@@ -541,7 +542,7 @@ const YapiskanKatilBar = ({ egitim, onAktifDegisti }) => {
           </div>
           <div className="text-[13px] md:text-[15px] font-bold text-white truncate">{baslikYaz(tDynamic(egitim.egitim))}</div>
         </div>
-        <a href={`https://zoom.us/j/${zoomId}`} target="_blank" rel="noopener noreferrer" onClick={() => katilTikla(egitim)}
+        <a href={zoomJoin(zoomId)} target="_blank" rel="noopener noreferrer" onClick={() => katilTikla(egitim)}
           className={`flex-shrink-0 inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 ${butonRenk} font-extrabold text-[15px] md:text-[18px] px-3.5 md:px-6 py-2.5 md:py-3 rounded-xl shadow-lg spring-tap`}>
           <Video className="w-4 h-4 md:w-5 md:h-5" />{t('cal_join_meeting')}
         </a>
@@ -1506,7 +1507,7 @@ const TakvimView = () => {
             })()}
             {/* Katıl / Rezervasyon — mobilde tam genişlik, 48px (#8) */}
             {!gecmis && online && zoomId && (
-              <a href={`https://zoom.us/j/${zoomId}`} target="_blank" rel="noopener noreferrer" onClick={() => katilTikla(egitim)}
+              <a href={zoomJoin(zoomId)} target="_blank" rel="noopener noreferrer" onClick={() => katilTikla(egitim)}
                 className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] bg-amber-400 hover:bg-amber-300 text-zemin-koyu text-[15px] font-bold rounded-xl shadow spring-tap">
                 <Wifi className="w-4 h-4" />{t('cal_join_meeting')}
                 {egitim.katilTiklamaSayisi > 0 && <span className="text-[13px] font-normal opacity-90">· {egitim.katilTiklamaSayisi} kişi</span>}
@@ -1607,7 +1608,7 @@ const TakvimView = () => {
                 {konusmacilar2.length>0 && <div className="md:hidden flex items-center gap-1 mt-2 text-[15px] text-purple-200"><User className="w-3.5 h-3.5 text-purple-500 flex-shrink-0" /><span className="line-clamp-1 min-w-0"><Vurgula metin={konusmacilar2.map(adYaz).join(', ')} sorgu={arama} /></span></div>}
                 {online && !gecmis && (() => { const m=(egitim.yer||'').match(/(\d[\d\s]{6,})/); const id=m?m[1].replace(/\s/g,''):null; return id ? (
                   <span className="inline-flex items-center gap-2 flex-wrap">
-                    <a href={`https://zoom.us/j/${id}`} target="_blank" rel="noopener noreferrer" onClick={() => katilTikla(egitim)} className="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-zemin-koyu text-[13px] font-bold rounded-lg shadow hover:shadow-md transition-all"><Wifi className="w-3.5 h-3.5" />{t('cal_join_meeting')}</a>
+                    <a href={zoomJoin(id)} target="_blank" rel="noopener noreferrer" onClick={() => katilTikla(egitim)} className="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-zemin-koyu text-[13px] font-bold rounded-lg shadow hover:shadow-md transition-all"><Wifi className="w-3.5 h-3.5" />{t('cal_join_meeting')}</a>
                     {egitim.katilTiklamaSayisi > 0 && <span className="inline-flex items-center gap-1 mt-2 text-[13px] font-bold text-red-400"><span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />{egitim.katilTiklamaSayisi} {t('cal_attended')}</span>}
                   </span>
                 ) : null; })()}

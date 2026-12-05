@@ -1,3 +1,4 @@
+import { zoomJoin, zoomSifrele } from './zoomSalon';
 // Eğitim kartı aksiyonları: takvime ekle, WhatsApp paylaş, deep link kopyala
 // ICS (RFC 5545) standartı tüm takvim uygulamalarınca desteklenir.
 
@@ -54,9 +55,9 @@ const escapeIcs = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\
 export const extractZoomUrl = (yer) => {
   if (!yer) return null;
   const httpsMatch = yer.match(/https?:\/\/\S+/);
-  if (httpsMatch) return httpsMatch[0];
+  if (httpsMatch) return zoomSifrele(httpsMatch[0]);
   const idMatch = yer.match(/(\d[\d\s]{6,})/);
-  if (idMatch) return `https://zoom.us/j/${idMatch[1].replace(/\s/g, '')}`;
+  if (idMatch) return zoomJoin(idMatch[1].replace(/\s/g, ''));
   return null;
 };
 

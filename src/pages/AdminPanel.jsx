@@ -1,3 +1,4 @@
+import { zoomJoin } from '../utils/zoomSalon';
 import React, { useState, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useData, makeSafeId, makeCoreId } from '../context/DataContext';
@@ -669,7 +670,7 @@ const AdminPanel = () => {
   const handleQrAc = async (egitim) => {
     const zoomId = extractZoomId(egitim.yer);
     if (!zoomId) { alert('Bu eğitim için Zoom ID bulunamadı.'); return; }
-    const zoomUrl = `https://zoom.us/j/${zoomId}`;
+    const zoomUrl = zoomJoin(zoomId);
     try {
       const qrDataUrl = await QRCode.toDataURL(zoomUrl, { width: 280, margin: 2, color: { dark: '#6B46C1', light: '#ffffff' } });
       setQrModal({ egitim, zoomId, zoomUrl, qrDataUrl });

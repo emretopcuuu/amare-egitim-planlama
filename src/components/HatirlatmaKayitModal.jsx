@@ -1,3 +1,4 @@
+import { zoomJoin } from '../utils/zoomSalon';
 import React, { useState } from 'react';
 import { X, Bell, Clock, Mail, CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
 import { db } from '../utils/firebase';
@@ -39,7 +40,7 @@ const HatirlatmaKayitModal = ({ egitim, onClose }) => {
 
   const zoomMatch = (egitim.yer || '').match(/(\d[\d\s]{6,})/);
   const zoomId = zoomMatch ? zoomMatch[1].replace(/\s/g, '') : null;
-  const zoomLink = zoomId ? `https://zoom.us/j/${zoomId}` : null;
+  const zoomLink = zoomId ? zoomJoin(zoomId) : null;
 
   const simdi = new Date();
 
