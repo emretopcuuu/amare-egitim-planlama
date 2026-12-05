@@ -12,7 +12,6 @@ import admin from 'firebase-admin';
 import { getClientIp } from './_clientIp.mjs';
 import { Resend } from 'resend';
 import { rateLimitCheck, rateLimitResponse } from './_rateLimit.mjs';
-import { ADMIN_EMAILS } from './_adminEmails.mjs';
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -83,7 +82,10 @@ export default async (req) => {
     // kullanıcılar "gelen giden yok" diyordu. FAIL-SAFE: mail patlarsa talep
     // yine kaydedilmiş olur, kullanıcıya hata dönmez (yalnız log).
     try {
-      const alicilar = ADMIN_EMAILS.filter(Boolean);
+      // 5 Ara 2026 (Emre): bildirim YALNIZ Gamze'ye (One Team yönetim asistanı, "Online Akademi" hesabı).
+      // Önceden tüm ADMIN_EMAILS'e (9 kişi) gidiyordu. Liste admin listesinden ayrı tutulur;
+      // ADMIN_EMAILS yetki içindir, bildirim alıcısı değildir.
+      const alicilar = ['onlineakademin@gmail.com'];
       if (process.env.RESEND_API_KEY && alicilar.length) {
         const resend = new Resend(process.env.RESEND_API_KEY);
         const esc = (x) => String(x || '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
